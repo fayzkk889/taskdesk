@@ -33,7 +33,7 @@ import { pickName, splitPicks, type PickedShown } from "./picker.ts";
 import { ArtifactCards, artifactsIn, isArtifact, PICK_NOTE_EVENT, PICKED_EVENT, type PickedDetail, type PickNoteDetail } from "./Artifact.tsx";
 import { SHOT_EVENT, type ShotDetail } from "./shot.ts";
 import { I } from "./icons.tsx";
-import { Badge, Button, Chip, Dialog, IconButton, Kbd, Select } from "./ui.tsx";
+import { Badge, Button, Chip, Dialog, Dot, IconButton, Kbd, Select } from "./ui.tsx";
 import { ChatSkeleton } from "./skeletons.tsx";
 import { Button as UiButton } from "./components/ui/button.tsx";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "./components/ui/collapsible.tsx";
@@ -770,7 +770,7 @@ export function AskCard({
             o.kind === "remind" ? null : (
               <Fragment key={o.label + i}>
                 <div className={`past-opt${answer?.picked.includes(i) ? " picked" : ""}`}>
-                  {answer?.picked.includes(i) ? <I.check /> : <span className="past-dot" />}
+                  {answer?.picked.includes(i) ? <I.check /> : <Dot size="sm" />}
                   <span>{o.label}</span>
                 </div>
                 <QuestionThread qa={ev.qa} option={i} />
@@ -933,7 +933,7 @@ export function DoneCard({ ev, answer }: { ev: Ev<"done">; answer?: DoneAnswer }
           {steps.map((c, i) => (
             <Fragment key={c.label + i}>
               <div className={`past-opt${picked.includes(i) ? " picked" : ""}`}>
-                {picked.includes(i) ? <I.check /> : <span className="past-dot" />}
+                {picked.includes(i) ? <I.check /> : <Dot size="sm" />}
                 <span>
                   {c.label}
                   {c.kind === "new" && <span className="past-kind"> · {tr("new chat")}</span>}
@@ -3138,13 +3138,13 @@ export function Chat(props: {
           {(() => {
             const nl = task.heavyWait ? nowLine(task) : null; // the plain Now line is not shown in the header
             return nl && (
-              <span className={`now-chip ${task.heavyWait ? "heavy-wait" : ""}`} title={nl.title ?? nl.text}>
-                <i className="now-dot" />
+              <Badge className="now-chip" title={nl.title ?? nl.text}>
+                <Dot size="sm" />
                 <span className="chip-text">
                   {nl.text}
                   {nl.of ? ` · ${tr("step {n} of {of}", { n: nl.step ?? "", of: nl.of })}` : ""}
                 </span>
-              </span>
+              </Badge>
             );
           })()}
           {task.placeWait && (

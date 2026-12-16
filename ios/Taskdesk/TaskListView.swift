@@ -971,7 +971,7 @@ struct TaskListView: View {
                     Text(name).font(.footnote.weight(.semibold)).foregroundStyle(Palette.ink)
                         .lineLimit(1).minimumScaleFactor(0.8)
                     // Something on that page needs the person (a scheduled task with an open card).
-                    if dot { Circle().fill(Palette.ink).frame(width: 6, height: 6) }
+                    if dot { Dot(tone: .accent, size: .sm) }
                 }
                 // The count sits under the name, so a big number never crowds the label. At 0 it hides but keeps
                 // its line, so the three tiles stay aligned.
@@ -1076,7 +1076,7 @@ struct TaskListView: View {
                     HStack(spacing: 6) {
                         Image(systemName: "chevron.right").font(.caption2.weight(.semibold)).rotationEffect(.degrees(folded ? 0 : 90))
                         Text(tr(b).uppercased(with: L10n.shared.locale)).font(.caption.weight(.semibold))
-                        if folded { Text("\(inB.count)").font(.caption) }
+                        if folded { Count(inB.count) }
                         Spacer()
                     }
                     .foregroundStyle(b == "Overdue" || b == "Urgent" ? Palette.danger : Palette.inkFaint)
@@ -1828,16 +1828,8 @@ struct PriorityHeadsUp: View {
             }
             HStack(spacing: 8) {
                 Spacer(minLength: 0)
-                Button(action: later) {
-                    Text(tr("Later")).font(.subheadline.weight(.medium)).foregroundStyle(Palette.inkMuted)
-                        .padding(.horizontal, 14).frame(height: 32)
-                        .background(Palette.surfaceStrong, in: Capsule())
-                }
-                Button(action: open) {
-                    Text(tr("Open")).font(.subheadline.weight(.semibold)).foregroundStyle(Palette.onInk)
-                        .padding(.horizontal, 16).frame(height: 32)
-                        .background(Palette.ink, in: Capsule())
-                }
+                Button(action: later) { CapsuleLabel(tr("Later"), small: true) }
+                Button(action: open) { CapsuleLabel(tr("Open"), primary: true, small: true) }
             }
             .buttonStyle(PressableStyle())
         }
@@ -1987,22 +1979,15 @@ struct SectionChips: View {
     @ViewBuilder private var chips: some View {
         ForEach(sections) { s in
             let on = s == section
-            Button { if s != section { Haptics.selection() }; withAnimation(.snappy) { section = s } } label: {
+            Chip(on: on, action: { if s != section { Haptics.selection() }; withAnimation(.snappy) { section = s } }) {
                 HStack(spacing: 6) {
                     Text(label(s))
                     if attention(s) {
-                        Circle().fill(on ? Palette.onInk : Palette.ink).frame(width: 7, height: 7)
-                            .accessibilityLabel(tr("needs you"))
+                        Dot(tone: .accent, size: .sm, label: tr("needs you"), color: on ? Palette.onInk : nil)
                     }
                 }
-                .font(.subheadline.weight(.medium))
-                    .padding(.horizontal, 12).frame(height: 32)
-                    .background(on ? Palette.ink : Palette.surface, in: Capsule())
-                    .overlay(Capsule().strokeBorder(on ? .clear : Palette.line, lineWidth: 1))
-                    .foregroundStyle(on ? Palette.onInk : Palette.inkMuted)
-                    .fixedSize()
+                .fixedSize()
             }
-            .buttonStyle(PressableStyle())
             .id(s)
         }
     }

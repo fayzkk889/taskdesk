@@ -594,7 +594,7 @@ private fun ViewTiles(tiles: List<ViewTile>, onSegment: (Segment) -> Unit) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Icon(t.icon, null, tint = p.inkMuted, modifier = Modifier.size(20.dp))
                     if (t.loading) Skeleton(Modifier.padding(start = 6.dp), width = 24.dp, height = 12.dp)
-                    else if ((t.count ?: 0) > 0) Text("${t.count}", style = MaterialTheme.typography.labelMedium, color = p.inkFaint, modifier = Modifier.padding(start = 6.dp))
+                    else (t.count ?: 0).takeIf { it > 0 }?.let { Count(it, modifier = Modifier.padding(start = 6.dp)) }
                 }
                 Spacer(Modifier.height(4.dp))
                 Text(label, style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Medium, color = p.ink, maxLines = 1, overflow = TextOverflow.Ellipsis)
