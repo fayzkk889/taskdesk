@@ -161,6 +161,8 @@ final class Store: ObservableObject {
     /// The issue tracker (server/issues.ts), loaded with the task list; nil while the server has none (an older
     /// server answers 404 or the phone listener refuses): then the Issues tab hides.
     @Published var issueList: IssueList?
+    /// Groups made with + since the app was opened: Mine shows them while they are still empty (web/Issues.tsx `madeGroups`).
+    @Published var madeIssueGroups: [String] = []
     /// The person's projects (Projects.swift, GET /api/projects), loaded with the to-dos at most every 20 s; nil while
     /// the server has none (an older server answers 404): then the list shows no projects, as before.
     @Published var projects: ProjectsInfo?
@@ -340,6 +342,7 @@ final class Store: ObservableObject {
         if !ownTodos.isEmpty { ownTodos = [] }
         if !todoGroups.isEmpty { todoGroups = [] }
         if issueList != nil { issueList = nil }
+        if !madeIssueGroups.isEmpty { madeIssueGroups = [] }
         if projects != nil { projects = nil }
         projectsAt = nil
         if !places.isEmpty { places = [] }
@@ -703,6 +706,7 @@ final class Store: ObservableObject {
             if let e = e as? APIError, case .http(let code, _) = e, code == 404 || code == 403 {
                 issuesEtag = nil
                 if issueList != nil { issueList = nil }
+                if !madeIssueGroups.isEmpty { madeIssueGroups = [] }
             }
         }
         if case .success(let r)? = b {

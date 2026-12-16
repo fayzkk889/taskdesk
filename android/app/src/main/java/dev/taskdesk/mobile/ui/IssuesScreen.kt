@@ -112,6 +112,9 @@ import androidx.compose.ui.draw.clip
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
+/** Groups made with + since the app was opened: Mine shows them while they are still empty (web/Issues.tsx `madeGroups`). */
+private var madeGroupsCache: List<String> = emptyList()
+
 /** What the To-dos tab does. */
 class IssueActions(
     val changeTag: (IssueLabel?, String?, String?) -> Unit,
@@ -179,10 +182,11 @@ fun IssuesScreen(
     val shownLanes = IssueRules.boardLanes(view.who, team)
     val byTaskId = remember(tasks) { tasks.associateBy { it.id } }
     // The group chips: under Mine with several people only the groups with a to-do of mine on screen, Done counted
-    // while it shows (web/Issues.tsx `tabs`, IssueRules.mineGroupIds); else every group. A picked group whose chip is
-    // gone falls back to All.
+    // while it shows, plus groups just made with + in this session (web/Issues.tsx `tabs`, IssueRules.mineGroupIds);
+    // else every group. A picked group whose chip is gone falls back to All.
+    var madeGroups by remember { mutableStateOf(madeGroupsCache) }
     val mineIds = IssueRules.mineGroupIds(list.issues, view.who, list.me, team, simple,
-        windowMs = if (!simple && showOlder) Double.POSITIVE_INFINITY else doneMs)
+        windowMs = if (!simple && showOlder) Double.POSITIVE_INFINITY else doneMs, made = madeGroups)
     val chipGroups = list.groups.filter { mineIds?.contains(it.id) ?: true }
     val noGroup = mineIds?.contains("none") ?: list.issues.any { it.group.isNullOrEmpty() }
     val validGroup = group?.takeIf { id -> if (id == "none") noGroup else chipGroups.any { it.id == id } }
@@ -192,8 +196,9 @@ fun IssuesScreen(
     if (newGroup) NewGroupDialog(tr("Name"), onDismiss = { newGroup = false }) { name ->
         newGroup = false
         actions.newGroup(name) { id ->
-            if (mineIds == null) group = id
-            else { draft = IssueDefaults("todo", list.me, id); adding = true }
+            if (id !in madeGroupsCache) madeGroupsCache = madeGroupsCache + id
+            madeGroups = madeGroupsCache
+            group = id
         }
     }
 
