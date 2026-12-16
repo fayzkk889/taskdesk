@@ -35,6 +35,7 @@ test('Mine offers only groups with visible rows, including ungrouped and recent 
   assert.deepEqual([...visibleGroupIds(mine(true), 100, 10)], ['work', 'none', 'recent']);
   assert.deepEqual([...visibleGroupIds(mine(false), 100, Infinity)], ['work', 'recent', 'old']);
   assert.equal(visibleGroupIds([], 100, 10).size, 0);
+  assert.deepEqual([...mineGroupIds([], 'mine', 'me', true, false, 100, 10, ['new', 'next'])!], ['new', 'next'], 'groups just made, still empty');
 });
 
 test('what each filter shows; what agents do never shows', () => {
